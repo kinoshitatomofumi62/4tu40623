@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎒 ４つの４ 算数パズル （学校・オフライン版）</title>
+  <style>
+    :root {
+      --indigo-50: #e0e7ff;
+      --indigo-100: #c7d2fe;
+      --indigo-200: #a5b4fc;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --indigo-950: #1e1b4b;
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-250: #6ee7b7;
+      --emerald-600: #059669;
+      --emerald-950: #022c22;
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-550: #d97706;
+      --amber-700: #b45309;
+      --amber-900: #78350f;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      margin: 0; padding: 0;
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF6ED 50%, #FFF1DE 100%);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      color: #374151;
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 20px; background-color: rgba(255, 255, 255, 0.95);
+      border-bottom: 1px solid #ffedd5; position: sticky; top: 0; z-index: 40;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-title { font-size: 16px; font-weight: 900; color: var(--indigo-950); margin: 0; }
+    .rank-badge {
+      font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 4px; border: 1px solid;
+    }
+    .rank-badge-0 { color: #374151; background-color: #fafafa; border-color: #e5e7eb; }
+    .rank-badge-5 { color: #115e59; background-color: #f0fdfa; border-color: #99f6e4; }
+    .rank-badge-20 { color: #9f1239; background-color: #fff1f2; border-color: #fecdd3; }
+    .rank-badge-40 { color: #1e40af; background-color: #eff6ff; border-color: #bfdbfe; }
+    .rank-badge-60 { color: #6b21a8; background-color: #faf5ff; border-color: #e9d5ff; }
+    .rank-badge-85 { color: #86198f; background-color: #fdf4ff; border-color: #f5d0fe; }
+    .rank-badge-100 { color: #92400e; background-color: #fffbeb; border-color: #fef3c7; }
+    .offline-ready-badge { color: #059669; font-weight: 850; font-size: 11px; }
+    
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .clear-fraction { font-weight: 800; color: #059669; font-size: 14px; }
+    .total-count { color: #9ca3af; font-size: 10px; }
+    .progress-bar-container {
+      width: 80px; height: 6px; background-color: #f3f4f6; border-radius: 9999px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: #10b981; width: 0%; transition: width 0.3s;
+    }
+    
+    .award-btn, .share-btn {
+      font-size: 11px; font-weight: bold; border: 1px solid; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .award-btn { color: #b45309; background-color: #fffbeb; border-color: #fde68a; }
+    .share-btn { color: #4338ca; background-color: #e0e7ff; border-color: #c7d2fe; }
+
+    .main-content { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 12px; box-sizing: border-box; }
+    .grid-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+    .left-panel {
+      grid-column: span 5; background-color: #ffffff; border: 1px solid #f3f4f6; border-radius: 12px; padding: 12px;
+    }
+    .panel-header { display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid #f3f4f6; padding-bottom: 8px; margin-bottom: 8px; }
+    .panel-legend { display: flex; align-items: center; gap: 6px; font-size: 10px; justify-content: space-between; }
+    .targets-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+    .targets-grid button {
+      aspect-ratio: 1; background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px;
+      font-size: 11px; font-weight: 800; color: #4b5563; cursor: pointer; transition: all 0.1s;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .targets-grid button.completed { background-color: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .targets-grid button.active { background-color: #e0e7ff; border-color: #4f46e5; color: #312e81; font-size: 12px; box-shadow: 0 0 0 2px var(--indigo-200); }
+
+    .right-panel { grid-column: span 7; display: flex; flex-direction: column; gap: 10px; }
+    .evaluator-card { background-color: #ffffff; border: 1px solid #f3f4f6; border-radius: 12px; padding: 12px; }
+    .target-info-header { border-bottom: 1px solid #f3f4f6; padding-bottom: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .active-target-num { font-size: 20px; color: #4f46e5; background-color: #f5f3ff; padding: 1px 8px; border-radius: 4px; font-weight: bold; }
+    .active-target-formula-text { font-size: 11px; color: #9cb3af; margin: 0; font-weight: bold; }
+    .completed-text { color: #10b981; }
+
+    .rules-details { background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 6px; font-size: 11px; margin-bottom: 10px; cursor: pointer; }
+    .rules-content { font-size: 10px; color: #78350f; margin-top: 4px; line-height: 1.3; }
+
+    .verify-form { display: flex; flex-direction: column; gap: 8px; }
+    .input-wrapper { position: relative; border-bottom: 2px solid #6366f1; padding-bottom: 4px; }
+    .formula-textbox { width: 100%; text-align: center; font-size: 24px; border: none; outline: none; background: transparent; font-family: monospace; }
+    .clear-btn-inside { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); background: #f3f4f6; border: 1px solid #d1d5db; padding: 1px 4px; border-radius: 3px; font-size: 10px; cursor: pointer; }
+
+    .virtual-keyboard { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+    .kb-btn { padding: 4px 8px; background-color: #ffffff; border: 1px solid #e5e7eb; font-size: 11px; font-weight: bold; border-radius: 4px; cursor: pointer; font-family: monospace; }
+    .kb-btn:hover { background-color: #f3f4f6; }
+
+    .feedback-message-container { min-height: 20px; font-size: 11px; }
+    .feedback-error { color: #b91c1c; background-color: #fef2f2; border: 1px solid #fecaca; padding: 6px; border-radius: 6px; font-weight: bold; }
+    .feedback-success { color: #065f46; background-color: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px; border-radius: 6px; font-weight: bold; }
+
+    .submit-btn { width: 100%; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; border: none; }
+    .submit-btn.disabled { background-color: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+    .submit-btn.active { background-color: #4f46e5; color: #ffffff; }
+
+    .result-container { margin-top: 10px; border-top: 1px solid #f3f4f6; padding-top: 10px; }
+    .result-loading { text-align: center; padding: 10px; font-size: 11px; color: #6366f1; font-weight: bold; }
+    .result-card { padding: 10px; border-radius: 8px; border: 1px solid; font-size: 11px; display: flex; flex-direction: column; gap: 6px; }
+    .result-card-success { background-color: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .result-card-failure { background-color: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .result-badge { font-weight: 800; font-size: 11px; }
+    .step-box { background-color: rgba(255,255,255,0.9); padding: 8px; border-radius: 6px; border: 1px solid #e5e7eb; margin-top: 4px; }
+    .step-title { font-size: 9px; font-weight: bold; color: #4f46e5; display: block; }
+    .step-text { font-family: monospace; white-space: pre-wrap; margin: 0; }
+    .advise-box { background-color: #fffbeb; padding: 8px; border-radius: 6px; border: 1px solid #fde68a; margin-top: 4px; color: #78350f; }
+    .advise-title { font-size: 9px; font-weight: bold; color: #b45309; display: block; }
+    .advise-text { margin: 0; }
+
+    .save-details { background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 6px; font-size: 11px; }
+    .save-summary { font-weight: bold; color: #92400e; cursor: pointer; outline: none; }
+    .save-buttons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .save-action-box { background: white; padding: 6px; border-radius: 6px; border: 1px solid #fde68a; text-align: center; }
+    .action-btn { width: 100%; border: none; padding: 4px; font-size: 10px; font-weight: bold; border-radius: 4px; color: white; cursor: pointer; }
+    .save-color { background-color: #f59e0b; }
+    .load-color { background-color: #ea580c; }
+    .save-status-container { font-size: 10px; text-align: center; margin-top: 4px; }
+
+    .footer { background-color: #ffffff; border-top: 1px solid #e5e7eb; padding: 12px; margin-top: 20px; font-size: 10px; color: #6b7280; }
+    .footer-grid { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .full-clear-overlay { position: fixed; inset: 0; background-color: rgba(255, 255, 255, 0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; padding: 20px; text-align: center; }
+    
+    .modal-overlay { position: fixed; inset: 0; background-color: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 60; padding: 10px; }
+    .modal-content { background-color: white; border: 3px solid #fcd34d; border-radius: 12px; max-width: 400px; width: 100%; padding: 12px; position: relative; }
+    .modal-close-btn { position: absolute; right: 8px; top: 8px; background: transparent; border: none; font-size: 14px; cursor: pointer; }
+    .modal-paper { border: 1px dashed #f59e0b; border-radius: 8px; padding: 10px; background-color: #fffdf9; font-size: 11px; }
+    .award-main-title { font-size: 16px; font-weight: bold; text-align: center; color: #78350f; margin: 0; }
+    .award-details { line-height: 1.4; margin-top: 8px; }
+    .award-detail-row { display: flex; justify-content: space-between; border-bottom: 1px solid #fde68a; padding-bottom: 4px; font-weight: bold; margin-bottom: 8px; }
+    .award-stamp-circle { width: 34px; height: 34px; border: 2px solid #f43f5e; color: #f43f5e; border-radius: 50%; display: flex; justify-content: center; align-items: center; transform: rotate(12deg); font-weight: bold; font-size: 8px; background-color: #fff1f2; margin-left: auto; }
+    .award-prize-box { background-color: #fef3c7; border: 1px solid #fcd34d; border-radius: 6px; padding: 6px; margin-top: 8px; }
+    .modal-share-btn { width: 100%; padding: 6px; background-color: #4f46e5; color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px; font-weight: bold; }
+
+    @media (max-width: 768px) {
+      .grid-layout { grid-template-columns: 1fr; }
+      .left-panel, .right-panel { grid-column: span 12; }
+      .header { flex-direction: column; align-items: stretch; gap: 8px; }
+      .header-right { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <h1 class="header-title">🎒 ４つの４ 算数パズル</h1>
+      <span class="header-subtitle-sep">|</span>
+      <span id="header-badge" class="rank-badge rank-badge-0">かけだし冒険者 🐣🎒</span>
+      <span class="offline-ready-badge">✨ 100% オフライン完全対応マシーン！</span>
+    </div>
+    <div class="header-right">
+      <div class="clear-fraction">
+        <span id="header-clear-count">0</span><span class="total-count"> / 100 クリア</span>
+      </div>
+      <div class="progress-bar-container">
+        <div id="header-progress-fill" class="progress-bar-fill"></div>
+      </div>
+      <button id="show-award-btn" class="award-btn">🏆 賞状</button>
+      <button id="header-share-btn" class="share-btn">🔗 友達をよぶ</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="grid-layout">
+      <!-- Left Panel: 1-100 targets MAP -->
+      <section class="left-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">🎯 ぼうけんのマップ（1〜100）</h2>
+          <p class="panel-subtitle">ちょうせんしたい数字をおしてね！</p>
+          <div class="panel-legend">
+            <span>💚 できた！/ 🤍 これから！</span>
+            <button id="reset-session-btn" class="reset-btn">🧹 さいしょから</button>
+          </div>
+        </div>
+        <div id="targets-grid" class="targets-grid"></div>
+      </section>
+
+      <!-- Right Panel: Interactive pad -->
+      <section class="right-panel">
+        <div class="evaluator-card">
+          <div class="target-info-header">
+            <h2 class="active-target-title">
+              🎯 いまの目標数字： <span id="active-target-num" class="active-target-num">1</span>
+            </h2>
+            <p id="active-target-formula" class="active-target-formula-text">未クリア</p>
+          </div>
+
+          <div class="calculator-box">
+            <details class="rules-details">
+              <summary class="save-summary">💡 ルールと記号のヒント（開く）</summary>
+              <div class="rules-content">
+                <strong>【つかえる記号とヒント】</strong><br/>
+                ・<strong>ルート</strong>： <code>√4</code> は「2」になるよ。<br/>
+                ・<strong>階乗 (!)</strong>： <code>4!</code> は 4×3×2×1 で「24」になるよ。<br/>
+                ・<strong>小数</strong>： <code>.4</code> (0.4) などの数値もつかえるよ。<br/>
+                ・<strong>循環小数</strong>： <code>.4...</code> は分数 4/9(約0.444) に自動で置きかわるよ。<br/>
+                ・<strong>切りすて [ ]</strong>： <code>[ ]</code> で囲むと、小数点以下を切りすてます。 （例: <code>[√4 / .4]</code>）
+              </div>
+            </details>
+
+            <form id="verify-form" class="verify-form" onsubmit="event.preventDefault(); handleVerify();">
+              <div class="input-wrapper">
+                <input type="text" id="formula-input" placeholder="4 + 4 - 4 / 4" class="formula-textbox" />
+                <button type="button" id="clear-input-btn" class="clear-btn-inside" onclick="clearFormula();">けす ❌</button>
+              </div>
+
+              <!-- Virtual Keyboard -->
+              <div id="virtual-keyboard" class="virtual-keyboard"></div>
+
+              <!-- Live feedback warning message -->
+              <div id="feedback-message" class="feedback-message-container"></div>
+
+              <button type="submit" id="submit-verify-btn" class="submit-btn disabled" disabled>
+                🚀 この数式を判定する！
+              </button>
+            </form>
+          </div>
+
+          <!-- Result output -->
+          <div id="result-container" class="result-container"></div>
+        </div>
+
+        <!-- Local Save Management -->
+        <details class="save-details">
+          <summary class="save-summary">🎒 セーブ・きろくのほぞん</summary>
+          <div class="save-content">
+            <p class="save-desc">オートセーブ対応！パソコンやスマホをかえるときは、ここでセーブファイルの書きだし・読み込みができるよ！</p>
+            <div class="save-buttons-grid">
+              <div class="save-action-box">
+                <span class="action-badge">今のままで保存する</span>
+                <button id="save-file-btn" class="action-btn save-color">💾 ほぞんする</button>
+              </div>
+              <div class="save-action-box">
+                <span class="action-badge">つづきから遊ぶ</span>
+                <input type="file" id="load-file-input" accept=".json" style="display: none;" />
+                <button id="load-file-btn" class="action-btn load-color">📂 読みこむ</button>
+              </div>
+            </div>
+            <div id="save-status-msg" class="save-status-container"></div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h4>パズルのルール / Rule</h4>
+        <p>かならず「4」という数字をちょうど4回つかってね（44などの合体、.4、√4、4!、カッコが使えます）。</p>
+      </div>
+      <div>
+        <h4>状態 / Status</h4>
+        <p>システム：100%完全ローカル動作 (高精度演算)<br/>学校用タブレット：完全対応・インターネット接続不問</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Complete overlay -->
+  <div id="full-clear-overlay" class="full-clear-overlay" style="display: none;">
+    <span class="star-icon">👑🌈</span>
+    <h1 style="font-size: 28px; color: var(--indigo-950); margin: 0 0 10px 0;">👑 100問完全クリア！！！</h1>
+    <p style="font-size: 14px; max-width: 450px; line-height: 1.6; color:#4b5563;">おめでとう！ 1から100までのすべての数字を4つの「4」だけでつくり出しました！きみは最高峰の算数グランドマスターだ！</p>
+    <button onclick="document.getElementById('full-clear-overlay').style.display='none'; resetProgress();" 
+            style="background:#4f46e5; color:white; border:none; padding: 10px 20px; font-weight:bold; border-radius:8px; margin-top:20px; cursor:pointer;">
+      🌟 さいしょからもういちど遊ぶ
+    </button>
+  </div>
+
+  <!-- Award Modal -->
+  <div id="award-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <button id="close-award-btn" class="modal-close-btn" onclick="document.getElementById('award-modal').style.display='none';">❌</button>
+      <div class="modal-paper">
+        <div class="award-badge-container">
+          <span class="award-top-icon">🏆</span>
+        </div>
+        <h2 class="award-main-title">🎖️ がんばり認てい証 🎖️</h2>
+        <p style="text-align: center; color: #a5b4fc; font-size: 8px; margin: 2px 0 10px 0;">CERTIFICATE OF MATHEMATICAL EXCELLENCE</p>
+
+        <div class="award-details">
+          <div class="award-detail-row">
+            <span>クリアした数</span>
+            <span><span id="award-clear-count-val" style="color: #10b981; font-size:16px;">0</span> / 100 問</span>
+          </div>
+          <p class="award-p">あなたは、４つの４を使っていろいろな数を作る算数パズルにおいて、素晴らしい集中力とひらめきを発揮し、たくさんの問題をクリアしました。</p>
+          <p class="award-p">そのすばらしい数学への挑戦力と、あきらめずに「まえにすすむ」強いきもちを、ここにたたえます。</p>
+        </div>
+
+        <div class="award-stamp-row">
+          <div>
+            <span style="color:#9ca3af; font-size: 10px;">現在の称号</span>
+            <p id="award-rank-title" style="margin:2px 0 0 0; font-weight:bold;"></p>
+          </div>
+          <div style="text-align: right;">
+            <div class="award-stamp-circle">よんよん</div>
+            <p style="color:#6b7280; font-size: 10px; margin: 2px 0 0 0;">よんよん先生より 🧙‍♀️</p>
+          </div>
+        </div>
+
+        <div class="award-prize-box">
+          <span class="prize-box-title">🎁 ごほうびプレゼント</span>
+          <p id="award-prize-text" style="margin:2px 0 0 0; font-weight:bold; font-size: 11px;"></p>
+        </div>
+
+        <button id="award-share-btn" class="modal-share-btn" onclick="handleCopyShareUrl();">お友達にこのきろくをシェアする 📤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- STATE ---
+    let completedList = {};
+    let activeTarget = 1;
+    let formula = "";
+    let isVerifying = false;
+    let verifyResult = null;
+
+    // --- MATH PARSER ENGINE ---
+    class MathParser {
+      constructor(expression) {
+        this.tokens = this.tokenize(expression);
+        this.pos = 0;
+      }
+      tokenize(expr) {
+        const list = [];
+        let i = 0;
+        while (i < expr.length) {
+          const char = expr[i];
+          if (/\s/.test(char)) { i++; continue; }
+          if (char === "√" || char === "v") { list.push("√"); i++; continue; }
+          if (char === "!") { list.push("!"); i++; continue; }
+          if (char === "+" || char === "-" || char === "*" || char === "/" || char === "(" || char === ")" || char === "%" || char === "^" || char === "[" || char === "]") {
+            list.push(char); i++; continue;
+          }
+          if (/[0-9.]/.test(char)) {
+            let numStr = "";
+            while (i < expr.length && /[0-9.]/.test(expr[i])) { numStr += expr[i]; i++; }
+            list.push(numStr); continue;
+          }
+          list.push(char); i++;
+        }
+        return list;
+      }
+      peek() { return this.pos < this.tokens.length ? this.tokens[this.pos] : null; }
+      consume() { const tok = this.peek(); this.pos++; return tok || ""; }
+      parseExpression() {
+        let val = this.parseTerm();
+        while (true) {
+          const tok = this.peek();
+          if (tok === "+") { this.consume(); val += this.parseTerm(); }
+          else if (tok === "-") { this.consume(); val -= this.parseTerm(); }
+          else { break; }
+        }
+        return val;
+      }
+      parseTerm() {
+        let val = this.parsePower();
+        while (true) {
+          const tok = this.peek();
+          if (tok === "*") { this.consume(); val *= this.parsePower(); }
+          else if (tok === "/") {
+            this.consume();
+            const divisor = this.parsePower();
+            if (divisor === 0) throw new Error("ゼロ除算は許可されていません。");
+            val /= divisor;
+          } else { break; }
+        }
+        return val;
+      }
+      parsePower() {
+        let val = this.parseFactor();
+        while (this.peek() === "^") { this.consume(); const exponent = this.parsePower(); val = Math.pow(val, exponent); }
+        return val;
+      }
+      parseFactor() {
+        let val = this.parseUnary();
+        while (true) {
+          const tok = this.peek();
+          if (tok === "!") { this.consume(); val = this.factorial(val); }
+          else if (tok === "%") { this.consume(); val /= 100; }
+          else { break; }
+        }
+        return val;
+      }
+      parseUnary() {
+        const tok = this.peek();
+        if (tok === "-") { this.consume(); return -this.parseUnary(); }
+        if (tok === "√") {
+          this.consume(); const inner = this.parseUnary();
+          if (inner < 0) throw new Error("負の数の平方根は計算できません。");
+          return Math.sqrt(inner);
+        }
+        return this.parsePrimary();
+      }
+      parsePrimary() {
+        const tok = this.peek();
+        if (tok === "(") { this.consume(); const val = this.parseExpression(); this.consume(); return val; }
+        if (tok === "[") { this.consume(); const val = this.parseExpression(); this.consume(); return Math.floor(val); }
+        if (tok && /[0-9.]/.test(tok[0])) { this.consume(); const val = parseFloat(tok); if (isNaN(val)) throw new Error("数字ではないものが入っています"); return val; }
+        throw new Error("正しい計算の形ではないよ！ カッコ () をとじてね。");
+      }
+      factorial(n) {
+        const r = Math.round(n);
+        if (Math.abs(n - r) > 1e-9) throw new Error("小数の階乗は計算できません");
+        if (r < 0) throw new Error("負の数の階乗は計算できません");
+        if (r > 100) throw new Error("数値が大きすぎて階乗を計算できません");
+        let res = 1; for (let i = 2; i <= r; i++) res *= i; return res;
+      }
+    }
+
+    function sanitizeExpression(expr) {
+      if (!expr) return "";
+      return expr.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/ー/g, "-").replace(/（/g, "(").replace(/）/g, ")").replace(/［/g, "[").replace(/］/g, "]").replace(/\s+/g, "");
+    }
+    function convertFloorToBracket(s) {
+      let idx = s.search(/floor\(/i);
+      while (idx !== -1) {
+        let openCount = 0, foundClose = false, i = idx + 6;
+        for (; i < s.length; i++) {
+          if (s[i] === "(") openCount++;
+          else if (s[i] === ")") {
+            if (openCount === 0) { s = s.substring(0, idx) + "[" + s.substring(idx + 6, i) + "]" + s.substring(i + 1); foundClose = true; break; }
+            else openCount--;
+          }
+        }
+        if (!foundClose) s = s.substring(0, idx) + "[" + s.substring(idx + 6);
+        idx = s.search(/floor\(/i);
+      }
+      return s;
+    }
+    function preprocessFormula(formulaStr) {
+      let s = formulaStr.replace(/\s+/g, "");
+      s = s.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/ー/g, "-").replace(/（/g, "(").replace(/）/g, ")").replace(/［/g, "[").replace(/］/g, "]");
+      s = convertFloorToBracket(s);
+      s = s.replace(/0\.4\.\.\.+/g, "(4/9)").replace(/\.4\.\.\.+/g, "(4/9)").replace(/0\.4_bar/g, "(4/9)").replace(/\.4_bar/g, "(4/9)").replace(/0\.\dot\{4\}/g, "(4/9)").replace(/\.\dot\{4\}/g, "(4/9)");
+      
+      s = s.replace(/(\d)\(/g, "$1*(");
+      s = s.replace(/\)(\d)/g, ")*$1");
+      s = s.replace(/\)\(/g, ")*(");
+      s = s.replace(/(\d)√/g, "$1*√");
+      s = s.replace(/\)√/g, ")*√");
+
+      s = s.replace(/(\d)\[/g, "$1*[");
+      s = s.replace(/\](\d)/g, "]*$1");
+      s = s.replace(/\]\[/g, "]*[");
+      s = s.replace(/\]\(/g, "]*(");
+      s = s.replace(/\)\[/g, ")*[");
+      s = s.replace(/\]√/g, "]*√");
+
+      return s;
+    }
+
+    const getRankInfo = (count) => {
+      if (count === 100) return { title: "ぜんぶクリア！伝説のよんよん大マスター 👑🌈", prize: "大・大金メダルと、宇宙一のひらめき王者の証！" };
+      if (count >= 85) return { title: "大魔導士（だいまどうし）🧙‍♀️✨", prize: "魔法界のキラキラ金メダル！" };
+      if (count >= 60) return { title: "ひらめき賢者（けんじゃ）🔮⚡", prize: "ひらめきの星がかがやく銀メダル！" };
+      if (count >= 40) return { title: "数式のハンター 🏹💎", prize: "輝くクリスタル勲章！" };
+      if (count >= 20) return { title: "計算のブレイブ・ナイト ⚔️🔥", prize: "勇気ある騎士のミニメダル！" };
+      if (count >= 5) return { title: "みならい魔法使い 🪄💫", prize: "ふしぎな魔法使いのクリアバッジ！" };
+      return { title: "かけだし冒険者 🐣🎒", prize: "はじめてのピカピカたまごバッジ！" };
+    };
+
+    function generateSmartFeedback(formula, targetNum, isMatch, resultVal) {
+      const stepByStepNotes = ["1. 数式をやさしく分解したよ："];
+      if (formula.includes("√")) stepByStepNotes.push("   ・「√4」は「2」としてけいさんしたよ！");
+      if (formula.includes("!")) stepByStepNotes.push("   ・「4!」は階乗 4×3×2×1 つまり「24」だよ。");
+      if (formula.includes(".4") || formula.includes("0.4")) stepByStepNotes.push("   ・「.4」は「0.4」になるよ。");
+      if (formula.includes("%")) stepByStepNotes.push("   ・「4%」は「0.04」としてけいさんするよ。");
+      if (formula.includes("[")) stepByStepNotes.push("   ・「[ ]」の部分は、小数点以下を切りすてたよ。");
+      if (formula.includes("...")) stepByStepNotes.push("   ・「.4...」(循環小数) は正確に「4/9」として計算したよ。");
+
+      stepByStepNotes.push("\n2. 計算の結果：");
+      stepByStepNotes.push("   ・組みたてた式を解くと、答えは【 " + resultVal + " 】でした！");
+
+      const compliments = [
+        "完璧なひらめき！頭の体操の天才だね！",
+        "よんよん先生もビックリの、おみごとな大正解だよ！",
+        "算数のセンスがキラリと光る素晴らしい組み合わせだね！",
+        "あきらめずに考えて正しいたどりつき方を見つけられたね！かっこいい！",
+        "この組み合わせを見つけるなんて、きみはもう立派な算数マスターだね！"
+      ];
+      const explanation = isMatch
+        ? "🎉 " + compliments[Math.floor(Math.random() * compliments.length)]
+        : "🌟 おしい！目標の値は「" + targetNum + "」だよ。カッコ () をつけたり、かけ算や引き算のばしょをかえて再ちょうせんしよう！";
+
+      return { stepByStep: stepByStepNotes.join("\n"), explanation };
+    }
+
+    // --- LIFE CYCLE & ACTION HANDLERS ---
+    const distId = "dist_clean_1782169657190";
+    const storageKey = distId === "saved_progress" ? "four_fours_completed_list" : "four_fours_offline_save_" + distId;
+
+    function loadProgress() {
+      const embeddedSave = {};
+      if (embeddedSave && Object.keys(embeddedSave).length > 0) {
+        try {
+          const userUpdated = localStorage.getItem(storageKey);
+          if (userUpdated) {
+            completedList = JSON.parse(userUpdated);
+            return;
+          }
+        } catch (e) {}
+        completedList = embeddedSave;
+        return;
+      }
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          completedList = JSON.parse(saved);
+        } else {
+          completedList = {};
+          localStorage.setItem(storageKey, "{}");
+        }
+      } catch (e) {
+        completedList = {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(completedList));
+        localStorage.setItem("yonyon_offline_save", JSON.stringify(completedList));
+      } catch (e) {}
+    }
+
+    function initGrid() {
+      const grid = document.getElementById("targets-grid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 100; i++) {
+        const btn = document.createElement("button");
+        btn.id = "target-node-" + i;
+        btn.innerText = i;
+        btn.onclick = () => selectTarget(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function initKeyboard() {
+      const keyboardSymbols = [
+        { label: "+", val: " + " }, { label: "-", val: " - " },
+        { label: "×", val: " * " }, { label: "÷", val: " / " },
+        { label: "(", val: " ( " }, { label: ")", val: " ) " },
+        { label: "[", val: " [ " }, { label: "]", val: " ] " },
+        { label: "4", val: "4" }, { label: "√4", val: "√4" },
+        { label: "4!", val: "4!" }, { label: ".4", val: ".4" },
+        { label: ".4...", val: ".4..." },
+        { label: "%", val: "%" }, { label: "^", val: " ^ " }
+      ];
+      const kb = document.getElementById("virtual-keyboard");
+      kb.innerHTML = "";
+      keyboardSymbols.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "kb-btn";
+        btn.innerText = item.label;
+        btn.onclick = () => insertSymbol(item.val);
+        kb.appendChild(btn);
+      });
+    }
+
+    function selectTarget(num) {
+      activeTarget = num;
+      if (completedList[num]) {
+        formula = completedList[num].formula || "";
+        verifyResult = {
+          checked: true, success: true, isValid: true, calculatedValue: num, isMatch: true,
+          stepByStep: completedList[num].stepByStep, explanation: completedList[num].explanation
+        };
+      } else {
+        formula = "";
+        verifyResult = null;
+      }
+      updateUI();
+    }
+
+    // Helper to clear game state safely
+    window.resetProgress = function() {
+      completedList = {};
+      saveProgress();
+      selectTarget(1);
+    }
+
+    function insertSymbol(sym) {
+      formula += sym;
+      updateUI();
+    }
+
+    function clearFormula() {
+      formula = "";
+      verifyResult = null;
+      updateUI();
+    }
+
+    function updateFeedback() {
+      const sanitized = formula.replace(/\s+/g, "");
+      const countOfFours = (sanitized.match(/4/g) || []).length;
+      const digits = sanitized.replace(/[^0-9]/g, "");
+      const hasOtherDigits = /[0-35-9]/.test(digits);
+
+      const feedbackEl = document.getElementById("feedback-message");
+      const submitBtn = document.getElementById("submit-verify-btn");
+
+      let errorText = null;
+
+      if (hasOtherDigits) {
+        errorText = "🦖 おっと！4以外の数字（0〜3や5〜9）がまざっているよ！4だけでつくろう！";
+      } else if (countOfFours > 4) {
+        errorText = "🧸 「4」の数が " + countOfFours + "こ になっています。つかえるのは 4こ までだよ。";
+      } else if (countOfFours < 4 && sanitized.length > 0) {
+        errorText = "✏️ 「4」をちょうど4個（いまは " + countOfFours + "こ）使ってね！";
+      }
+
+      if (errorText) {
+        feedbackEl.innerHTML = '<div class="feedback-error">⚠️ ' + errorText + '</div>';
+        submitBtn.disabled = true;
+        submitBtn.className = "submit-btn disabled";
+      } else if (formula.trim() !== "" && countOfFours === 4) {
+        feedbackEl.innerHTML = '<div class="feedback-success">✨ 「4」がぴったり4回つかわれているよ！判定しよう！</div>';
+        submitBtn.disabled = false;
+        submitBtn.className = "submit-btn active";
+      } else {
+        feedbackEl.innerHTML = "";
+        submitBtn.disabled = true;
+        submitBtn.className = "submit-btn disabled";
+      }
+    }
+
+    function handleVerify() {
+      if (isVerifying || !formula.trim()) return;
+
+      const sanitized = sanitizeExpression(formula);
+      const digits = sanitized.replace(/[^0-9]/g, "");
+      const hasOtherDigits = /[0-35-9]/.test(digits);
+      const countOfFours = (sanitized.match(/4/g) || []).length;
+
+      if (hasOtherDigits || countOfFours !== 4) return;
+
+      isVerifying = true;
+      verifyResult = null;
+      updateUI();
+
+      setTimeout(() => {
+        let localResult = null;
+        let localError = null;
+
+        try {
+          const preprocessed = preprocessFormula(sanitized);
+          const parser = new MathParser(preprocessed);
+          localResult = parser.parseExpression();
+        } catch (err) {
+          localError = err.message;
+        }
+
+        const isMatch = localResult !== null && Math.abs(localResult - activeTarget) < 1e-9;
+
+        if (isMatch) {
+          const feedback = generateSmartFeedback(formula, activeTarget, true, activeTarget);
+          completedList[activeTarget] = {
+            target: activeTarget,
+            formula: formula,
+            timestamp: new Date().toLocaleTimeString(),
+            stepByStep: feedback.stepByStep,
+            explanation: feedback.explanation
+          };
+          saveProgress();
+
+          verifyResult = {
+            checked: true, success: true, isValid: true, calculatedValue: activeTarget, isMatch: true,
+            stepByStep: feedback.stepByStep, explanation: feedback.explanation
+          };
+
+          // Find next targets
+          let nextTarget = null;
+          for (let i = 1; i <= 100; i++) {
+            if (!completedList[i]) { nextTarget = i; break; }
+          }
+          if (nextTarget !== null) {
+            setTimeout(() => {
+              if (activeTarget !== nextTarget) {
+                selectTarget(nextTarget);
+              }
+            }, 3000);
+          }
+        } else if (localResult !== null) {
+          const approxResult = parseFloat(localResult.toFixed(4));
+          const feedback = generateSmartFeedback(formula, activeTarget, false, approxResult);
+          verifyResult = {
+            checked: true, success: true, isValid: true, calculatedValue: approxResult, isMatch: false,
+            stepByStep: feedback.stepByStep, explanation: feedback.explanation,
+            errorMsg: "計算の答えがターゲットとあっていません。"
+          };
+        } else {
+          verifyResult = {
+            checked: true, success: false,
+            errorMsg: localError || "式（すうしき）の形が崩れているよ。カッコ () が対になっているか確かめてみてね！"
+          };
+        }
+
+        isVerifying = false;
+        updateUI();
+      }, 700);
+    }
+
+    function updateUI() {
+      const completedCount = Object.keys(completedList).length;
+      const progressPercent = Math.min(Math.round((completedCount / 100) * 100), 100);
+
+      // Header numbers
+      document.getElementById("header-clear-count").innerText = completedCount + " / 100 クリア";
+      document.getElementById("header-progress-fill").style.width = progressPercent + "%";
+
+      // Rank Badge
+      const rankInfo = getRankInfo(completedCount);
+      const badge = document.getElementById("header-badge");
+      badge.innerText = "🏆 " + rankInfo.title;
+      badge.className = "rank-badge " + (
+        completedCount === 100 ? "rank-badge-100" :
+        completedCount >= 85 ? "rank-badge-85" :
+        completedCount >= 60 ? "rank-badge-60" :
+        completedCount >= 40 ? "rank-badge-40" :
+        completedCount >= 20 ? "rank-badge-20" :
+        completedCount >= 5 ? "rank-badge-5" : "rank-badge-0"
+      );
+
+      // targets nodes rendering
+      for (let i = 1; i <= 100; i++) {
+        const node = document.getElementById("target-node-" + i);
+        if (node) {
+          node.className = "";
+          if (completedList[i]) node.classList.add("completed");
+          if (activeTarget === i) node.classList.add("active");
+        }
+      }
+
+      // Input box text
+      const input = document.getElementById("formula-input");
+      if (input.value !== formula) input.value = formula;
+
+      // Active targets info display
+      document.getElementById("active-target-num").innerText = activeTarget;
+      const formulaStatus = document.getElementById("active-target-formula");
+      if (completedList[activeTarget]) {
+        formulaStatus.className = "active-target-formula-text completed-text";
+        formulaStatus.innerHTML = "✨ クリア済: <code>" + completedList[activeTarget].formula + "</code>";
+      } else {
+        formulaStatus.className = "active-target-formula-text";
+        formulaStatus.innerText = "未クリア";
+      }
+
+      // Complete overlay
+      const overlay = document.getElementById("full-clear-overlay");
+      overlay.style.display = completedCount === 100 ? "flex" : "none";
+
+      updateFeedback();
+      renderResult();
+    }
+
+    function renderResult() {
+      const container = document.getElementById("result-container");
+      container.innerHTML = "";
+
+      if (isVerifying) {
+        container.innerHTML = '<div class="result-loading">🔮 由よんよん判定マシンが計算を解いているよ...</div>';
+        return;
+      }
+
+      if (!verifyResult) {
+        container.innerHTML = '           <div class="result-placeholder">             <span class="placeholder-icon">❓</span>             <strong>4つの『4』だけで式をつくるよ！</strong>             <span>√4 (2) や 4! (24) などのスペシャル技も組みあわせて正解のルートを見つけよう！</span>           </div>         ';
+        return;
+      }
+
+      const cardClass = verifyResult.isMatch ? "result-card-success" : "result-card-failure";
+      const badgeText = verifyResult.isMatch ? "🎉 おみごと！大正解！" : "🦖 ざんねん！ちがう数字になったよ！";
+      const badgeSuccessClass = verifyResult.isMatch ? "badge-success" : "badge-failure";
+
+      let stepsHtml = "";
+      if (verifyResult.stepByStep) {
+        stepsHtml = '           <div class="step-box">             <span class="step-title">📝 計算のステップ</span>             <p class="step-text">' + verifyResult.stepByStep + '</p>           </div>         ';
+      }
+
+      let adviseHtml = "";
+      if (verifyResult.explanation) {
+        adviseHtml = '           <div class="advise-box">             <span class="advise-title">💡 よんよん先生からのヒント</span>             <p class="advise-text">' + verifyResult.explanation + '</p>           </div>         ';
+      }
+
+      let errorMsgHtml = "";
+      if (verifyResult.errorMsg && !verifyResult.stepByStep) {
+        errorMsgHtml = '<div class="error-msg-box">⚠️ ' + verifyResult.errorMsg + '</div>';
+      }
+
+      container.innerHTML = '         <div class="result-card ' + cardClass + '">           <div>             <span class="result-badge ' + badgeSuccessClass + '">' + badgeText + '</span>             <p class="result-formula-display">' + formula + ' = ' + (verifyResult.isValid ? verifyResult.calculatedValue : "?") + '</p>             ' + stepsHtml + '             ' + adviseHtml + '             ' + errorMsgHtml + '           </div>           <div class="result-card-footer">             <span>よんよんオフラインv1.5</span>             <span style="color:#059669; font-weight:bold;">100%安全いつでもあそべるよ ✨</span>           </div>         </div>       ';
+    }
+
+    // Global bindings for html functions
+    window.handleVerify = handleVerify;
+    window.clearFormula = clearFormula;
+
+    window.handleCopyShareUrl = function() {
+      try {
+        const completedCount = Object.keys(completedList).length;
+        const keys = Object.keys(completedList).join(",");
+        const shareUrl = window.location.origin + window.location.pathname + (keys ? "?clear=" + keys : "");
+        const text = "🎒【４つの４ 算数パズル】\n4つの「4」だけで1から100までをつくるパズル！\n\n✨ クリア数： " + completedCount + " / 100クリア！\n🏆 称号： 「" + getRankInfo(completedCount).title + "」\n\n👇 ここからいっしょにあそぼう！\n" + shareUrl;
+        navigator.clipboard.writeText(text);
+        alert("🔗 招待リンクをクリップボードにコピーしたよ！お友達に送ね！");
+      } catch (e) {
+        alert("コピーできませんでした。URLをそのまま送ってね！");
+      }
+    };
+
+    function resetProgress() {
+      if (confirm("🎒 今までの進み具合をすべて消して、1問目から冒険をやりなおしますか？")) {
+        completedList = {};
+        saveProgress();
+        selectTarget(1);
+      }
+    }
+
+    function showSaveMsg(type, text) {
+      const msg = document.getElementById("save-status-msg");
+      msg.className = "save-status-container " + (type === "success" ? "status-success" : "status-error");
+      msg.innerText = text;
+    }
+
+    // --- EVENT LISTENERS BINDING ---
+    window.onload = () => {
+      loadProgress();
+      initGrid();
+      initKeyboard();
+
+      // Bind input events
+      document.getElementById("formula-input").oninput = (e) => {
+        formula = e.target.value;
+        updateFeedback();
+      };
+
+      // Bind show award modal handler
+      document.getElementById("show-award-btn").onclick = () => {
+        const count = Object.keys(completedList).length;
+        const info = getRankInfo(count);
+        document.getElementById("award-clear-count-val").innerText = count;
+        document.getElementById("award-rank-title").innerText = info.title;
+        document.getElementById("award-prize-text").innerText = info.prize;
+        document.getElementById("award-modal").style.display = "flex";
+      };
+
+      // Bind reset handler
+      document.getElementById("reset-session-btn").onclick = resetProgress;
+
+      // Header invite / share button
+      document.getElementById("header-share-btn").onclick = window.handleCopyShareUrl;
+
+      // Save handler
+      document.getElementById("save-file-btn").onclick = () => {
+        try {
+          const count = Object.keys(completedList).length;
+          const blob = new Blob([JSON.stringify(completedList, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "four_fours_offline_level_" + count + "_save.json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showSaveMsg("success", "保存できました！ 「four_fours_offline_level_" + count + "_save.json」ファイルをスマホやパソコンに保管してね。");
+        } catch (e) {
+          showSaveMsg("error", "保存に失敗してしまいました。");
+        }
+      };
+
+      // Load action
+      const fileInput = document.getElementById("load-file-input");
+      document.getElementById("load-file-btn").onclick = () => fileInput.click();
+      fileInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const json = JSON.parse(evt.target.result);
+            let targets = [];
+            if (json && typeof json === "object") {
+              if (Array.isArray(json)) {
+                targets = json.map(Number).filter(n => !isNaN(n) && n >= 1 && n <= 100);
+              } else {
+                targets = Object.keys(json).map(Number).filter(n => !isNaN(n) && n >= 1 && n <= 100);
+              }
+            }
+            if (targets.length === 0) {
+              showSaveMsg("error", "ファイルの中にクリア記録を見つけられなかったよ。");
+              return;
+            }
+
+            targets.forEach(num => {
+              if (!completedList[num]) {
+                completedList[num] = {
+                  target: num,
+                  formula: "オンライン同期済",
+                  timestamp: new Date().toLocaleTimeString(),
+                  stepByStep: "過去の履歴からクリア記録をよびおこしました！",
+                  explanation: "大正解として記録されています。"
+                };
+              }
+            });
+            saveProgress();
+            showSaveMsg("success", "✨ セーブデータを合流させたよ！新たに" + targets.length + "問がクリアになりました！");
+            
+            // Find next uncompleted
+            let next = 1;
+            for (let i = 1; i <= 100; i++) {
+              if (!completedList[i]) { next = i; break; }
+            }
+            selectTarget(next);
+            fileInput.value = "";
+          } catch (err) {
+            showSaveMsg("error", "ファイルの読み込みに失敗しました。");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      // Start on first target
+      let startTarget = 1;
+      for (let i = 1; i <= 100; i++) {
+        if (!completedList[i]) { startTarget = i; break; }
+      }
+      selectTarget(startTarget);
+    };
+  </script>
+</body>
+</html>
